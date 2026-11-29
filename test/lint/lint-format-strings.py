@@ -44,6 +44,7 @@ RUN_LINT_FILE = 'test/lint/run-lint-format-strings.py'
 def check_doctest():
     command = [
         sys.executable,
+        '-B',
         '-m',
         'doctest',
         RUN_LINT_FILE,
@@ -82,11 +83,13 @@ def main():
 
         matching_files_filtered = []
         for matching_file in matching_files:
-            if not re.search('^src/(leveldb|secp256k1|minisketch|tinyformat|test/fuzz/strprintf.cpp)|contrib/devtools/bitcoin-tidy/example_logprintf.cpp', matching_file):
+            if not re.search('^src/(leveldb|secp256k1|minisketch|tinyformat|precompute|test/fuzz/strprintf.cpp)|contrib/devtools/(bitcoin|BGL)-tidy/example_logprintf.cpp', matching_file):
                 matching_files_filtered.append(matching_file)
         matching_files_filtered.sort()
 
         run_lint_args = [
+                    sys.executable,
+                    '-B',
                     RUN_LINT_FILE,
                     '--skip-arguments',
                     skip_arguments,
