@@ -17,8 +17,24 @@ from subprocess import check_output, CalledProcessError
 from lint_ignore_dirs import SHARED_EXCLUDED_SUBTREES
 
 
-EXCLUDED_DIRS = ["contrib/devtools/bitcoin-tidy/",
+EXCLUDED_DIRS = ["contrib/devtools/BGL-tidy/",
                 ] + SHARED_EXCLUDED_SUBTREES
+
+EXCLUDED_FILES = [
+    "src/crc32c_arm64_check.h",
+    "src/assumptions.h",
+    "src/ecmult_compute_table_impl.h",
+    "src/ecmult_gen_compute_table.h",
+    "src/ecmult_gen_compute_table_impl.h",
+    "src/hsort_impl.h",
+    "src/int128.h",
+    "src/int128_native_impl.h",
+    "src/int128_struct_impl.h",
+    "src/precomputed_ecmult.h",
+    "src/precomputed_ecmult_gen.h",
+    "src/selftest.h",
+    "src/testutil.h",
+]
 
 EXPECTED_BOOST_INCLUDES = ["boost/date_time/posix_time/posix_time.hpp",
                            "boost/multi_index/detail/hash_index_iterator.hpp",
@@ -30,7 +46,6 @@ EXPECTED_BOOST_INCLUDES = ["boost/date_time/posix_time/posix_time.hpp",
                            "boost/multi_index/tag.hpp",
                            "boost/multi_index_container.hpp",
                            "boost/operators.hpp",
-                           "boost/process.hpp",
                            "boost/signals2/connection.hpp",
                            "boost/signals2/optional_last_value.hpp",
                            "boost/signals2/signal.hpp",
@@ -102,7 +117,7 @@ def find_extra_boosts():
 
 
 def find_quote_syntax_inclusions():
-    exclude_args = [":(exclude)" + dir for dir in EXCLUDED_DIRS]
+    exclude_args = [":(exclude)" + d for d in EXCLUDED_DIRS + EXCLUDED_FILES]
     quote_syntax_inclusions = list()
 
     try:

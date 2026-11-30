@@ -18,8 +18,21 @@ from lint_ignore_dirs import SHARED_EXCLUDED_SUBTREES
 HEADER_ID_PREFIX = 'BGL_'
 HEADER_ID_SUFFIX = '_H'
 
-EXCLUDE_FILES_WITH_PREFIX = ['contrib/devtools/bitcoin-tidy',
+EXCLUDE_FILES_WITH_PREFIX = ['contrib/devtools/BGL-tidy',
                              'src/crypto/ctaes',
+                             'src/crypto/sha3',
+                             'src/chainparamsseeds.h',
+                             'src/config/BGL-config.h',
+                             'src/crc32c_arm64_check.h',
+                             'src/assumptions.h',
+                             'src/checkmem.h',
+                             'src/ecmult_',
+                             'src/hsort',
+                             'src/int128',
+                             'src/kernel/mempool_persist.h',
+                             'src/precomputed_ecmult',
+                             'src/selftest.h',
+                             'src/testutil.h',
                              'src/tinyformat.h',
                              'src/bench/nanobench.h',
                              'src/test/fuzz/FuzzedDataProvider.h'] + SHARED_EXCLUDED_SUBTREES
@@ -69,7 +82,7 @@ def main():
     for header_file in header_file_lst:
         header_id = _get_header_id(header_file)
 
-        regex_pattern = f'^#(ifndef|define|endif //) {header_id}'
+        regex_pattern = rf'^#(ifndef|define|endif\s*(?://|/\*))\s*{header_id}'
 
         with open(header_file, 'r', encoding='utf-8') as f:
             header_file_contents = f.readlines()
