@@ -15,7 +15,7 @@ import sys
 import os
 import os.path
 
-settings = {}
+settings: dict = {}
 
 class BGLRPC:
     def __init__(self, host, port, username, password):
@@ -58,6 +58,24 @@ class BGLRPC:
     def response_is_error(resp_obj):
         return 'error' in resp_obj and resp_obj['error'] is not None
 
+def ordered_hashes(reply, height: int, count: int) -> list:
+    """Match each response to its requested height before emitting a batch."""
+    if not isinstance(reply, list) or len(reply) != count:
+        sys.exit(f'JSON-RPC: expected {count} replies for batch starting at height {height}')
+
+    hashes = {}
+    for item in reply:
+        idx = item.get('id') if isinstance(item, dict) else None
+        if not isinstance(idx, int) or isinstance(idx, bool) or not 0 <= idx < count or idx in hashes:
+            sys.exit(f'JSON-RPC: invalid or duplicate reply id {idx!r} for batch starting at height {height}')
+        if BGLRPC.response_is_error(item):
+            sys.exit(f"JSON-RPC: error at height {height + idx}: {item['error']}")
+        if not isinstance(item.get('result'), str):
+            sys.exit(f'JSON-RPC: missing block hash at height {height + idx}')
+        hashes[idx] = item['result']
+
+    return [hashes[idx] for idx in range(count)]
+
 def get_block_hashes(settings, max_blocks_per_call=10000):
     rpc = BGLRPC(settings['host'], settings['port'],
              settings['rpcuser'], settings['rpcpassword'])
@@ -71,17 +89,12 @@ def get_block_hashes(settings, max_blocks_per_call=10000):
 
         reply = rpc.execute(batch)
         if reply is None:
-            print('Cannot continue. Program will halt.')
-            return None
+            sys.exit(1)
 
-        for x,resp_obj in enumerate(reply):
-            if rpc.response_is_error(resp_obj):
-                print('JSON-RPC: error at height', height+x, ': ', resp_obj['error'], file=sys.stderr)
-                sys.exit(1)
-            assert resp_obj['id'] == x  # assume replies are in-sequence
+        for block_hash in ordered_hashes(reply, height, num_blocks):
             if settings['rev_hash_bytes'] == 'true':
-                resp_obj['result'] = bytes.fromhex(resp_obj['result'])[::-1].hex()
-            print(resp_obj['result'])
+                block_hash = bytes.fromhex(block_hash)[::-1].hex()
+            print(block_hash)
 
         height += num_blocks
 
